@@ -2,7 +2,7 @@
   "greenhouses": [
     {
       "greenhouse_id": "GH-01",
-      "name": "Astrotuber Main Unit",
+      "name": "Greenhouse Main Unit",
       "sensors": [],
       "actuators": []
     }

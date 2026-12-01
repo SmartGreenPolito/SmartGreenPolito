@@ -127,3 +127,5 @@ temp/
 *.tar
 *.tar.gz
 *.7z
+```gitignore
+greenhouse-controller/config/greenhouses.json
