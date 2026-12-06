@@ -155,7 +155,7 @@ Each story includes **acceptance criteria**: the conditions that must be true fo
 
 If a user story or one of its acceptance criteria is unclear, ask the Project Manager in [GitHub Discussions](https://github.com/SmartGreenPolito/SmartGreenPolito/discussions), in the **Requirements** category:
 
-1. Search the category first: the question may already have an answer.
+1. Read the questions already answered in the category first: yours may already have an answer. The form asks you to confirm that you did.
 2. Open a new discussion in **Requirements** and fill in the form: the user story, your team, and the question. Ask one question per discussion.
 3. The Project Manager answers in the discussion and marks the reply as the **answer**. The answer is shown at the top, under the question.
 
