@@ -151,6 +151,18 @@ Each story includes **acceptance criteria**: the conditions that must be true fo
 - Each reading includes the timestamp, sensor ID, value, and unit.
 - Missing readings are marked explicitly, not silently skipped.
 
+### Questions about Requirements
+
+If a user story or one of its acceptance criteria is unclear, ask the Project Manager in [GitHub Discussions](https://github.com/SmartGreenPolito/SmartGreenPolito/discussions), in the **Requirements** category:
+
+1. Search the category first: the question may already have an answer.
+2. Open a new discussion in **Requirements** and fill in the form: the user story, your team, and the question. Ask one question per discussion.
+3. The Project Manager answers in the discussion and marks the reply as the **answer**. The answer is shown at the top, under the question.
+
+The discussions are public to the whole software unit, so every answer becomes a shared reference: anyone working on the same story reads the same answer. If an answer changes a story or its acceptance criteria, the Project Manager also updates the story's GitHub issue, which stays the source of truth.
+
+Ask in Discussions rather than in private messages, so that the other teams can see the answer too. To be notified of new questions and answers, open the repository on GitHub and choose **Watch → Custom → Discussions**.
+
 ### Tasks
 
 During Sprint Planning, each team breaks its stories into **tasks**. A task:
