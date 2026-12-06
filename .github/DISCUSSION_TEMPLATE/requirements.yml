@@ -8,8 +8,16 @@ body:
     attributes:
       value: |
         Ask one question per discussion, so each one gets its own answer.
-        Before asking, search the existing discussions in this category: the answer may already be there.
         Use a title that summarizes the question, so others can find it later.
+
+  - type: checkboxes
+    id: searched
+    attributes:
+      label: Previous questions
+      description: Answered questions stay in the [Requirements category](https://github.com/SmartGreenPolito/SmartGreenPolito/discussions/categories/requirements). Filter by "Answered" to see them.
+      options:
+        - label: I have read the questions already answered in this category, and none of them answers mine.
+          required: true
 
   - type: input
     id: story
