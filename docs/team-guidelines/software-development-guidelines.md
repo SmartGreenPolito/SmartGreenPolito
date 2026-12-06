@@ -19,7 +19,9 @@ reviewed before they become part of the shared code.
 -   Do not commit secrets, credentials, private keys, personal data,
     generated build artifacts, or local configuration files.
 -   Communicate early when blocked, when requirements are unclear, or
-    when a change may affect another team or research project.
+    when a change may affect another team or research project. Ask
+    questions about requirements in GitHub Discussions (see
+    [Questions about Requirements](how-we-work.md#questions-about-requirements)).
 
 ## 2. Branching Strategy
 

@@ -1,0 +1,50 @@
+# Form for the "Requirements" discussion category (a Q&A category).
+# GitHub matches a template to a category by file name, so this file must stay
+# named after the category slug: "requirements".
+# See docs/team-guidelines/how-we-work.md, "Questions about Requirements".
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ask one question per discussion, so each one gets its own answer.
+        Before asking, search the existing discussions in this category: the answer may already be there.
+        Use a title that summarizes the question, so others can find it later.
+
+  - type: input
+    id: story
+    attributes:
+      label: User story
+      description: Link or number of the user story's GitHub issue. Write "none" if the question is not about a specific story.
+      placeholder: "#12"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: team
+    attributes:
+      label: Team
+      options:
+        - team-1
+        - team-2
+        - team-3
+        - team-4
+        - team-5
+    validations:
+      required: true
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What is unclear? Quote the part of the story or the acceptance criterion you are asking about.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Why it matters for your work, and the options you are considering, if any.
+    validations:
+      required: false
