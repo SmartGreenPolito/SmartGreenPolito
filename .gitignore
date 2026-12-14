@@ -129,3 +129,4 @@ temp/
 *.7z
 ai-model/datasets/
 ai-model/reports/
+ai-model/calibrated/

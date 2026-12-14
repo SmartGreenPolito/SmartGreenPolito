@@ -63,3 +63,40 @@ python ai-model/src/evaluate_forecasts.py \
 ### Outputs (`ai-model/reports/`)
 - `<run_name>.json`: Per-horizon **MAE** and **RMSE** for the model and naive persistence, deltas vs. persistence, `data_source` (`simulated` or `real`), and test period metadata.
 - `comparison.json` & `comparison.md`: Side-by-side comparison table across all evaluated runs.
+
+---
+
+## US-19 — Climate Model Calibration (`calibrate_model.py`)
+
+`ai-model/src/calibrate_model.py` tunes physical parameters of `GreenLightModel` on the **US-17 training split** (`train.csv`) using bounded trust-region reflective nonlinear least squares (`scipy.optimize.least_squares`), while remaining ready for real greenhouse telemetry (`source: "real"`) as soon as historical data is collected.
+
+### Selected Calibration Parameters (`ai-model/configs/calibration.yaml`)
+- `thermal_properties.cover_u_value_w_m2k` (`[0.5, 15.0]`): Heat transfer coefficient through the greenhouse cover $[\text{W}/(\text{m}^2\cdot\text{K})]$.
+- `thermal_properties.infiltration_ach` (`[0.05, 10.0]`): Passive air infiltration / ventilation rate with fan off $[\text{h}^{-1}]$.
+- `moisture_and_co2.evapotranspiration_coeff` (`[1e-9, 5e-6]`): Evapotranspiration vapor release coefficient $[\text{s}^{-1}]$.
+- `moisture_and_co2.co2_uptake_coeff` (`[1e-7, 5e-4]`): Photosynthetic $\text{CO}_2$ uptake coefficient $[\text{m}^2/(\text{W}\cdot\text{s})]$.
+
+All four parameters carry a documented relative recovery tolerance of **5%** (`recovery_tolerance_rel: 0.05`) on synthetic twin experiments.
+
+### Run Calibration & Evaluate Improvement (US-18)
+
+```bash
+# Calibrate model parameters on a US-17 training split
+python ai-model/src/calibrate_model.py \
+  --run-name outdoor_calibrated \
+  --dataset-dir ai-model/datasets/side_a_outdoor \
+  --base-gh-config ai-model/configs/greenhouse_default.yaml \
+  --weather-csv ai-model/data/weather_outdoor_torino.csv
+
+# Evaluate calibrated vs. default parameters on the US-17 test split (US-18)
+python ai-model/src/evaluate_forecasts.py \
+  --run-name outdoor_calibrated_eval \
+  --model-label "GreenLight-calibrated" \
+  --dataset-dir ai-model/datasets/side_a_outdoor \
+  --gh-config ai-model/calibrated/outdoor_calibrated/greenhouse_calibrated.yaml \
+  --weather-csv ai-model/data/weather_outdoor_torino.csv
+```
+
+### Reproducible Outputs (`ai-model/calibrated/<run_name>/`)
+- `greenhouse_calibrated.yaml`: Calibrated physical configuration ready for `evaluate_forecasts.py` (US-18) or `runner.py` (US-16).
+- `calibration_report.json`: Training period timestamps, initial vs. calibrated parameter values, optimizer convergence stats, pre/post training MAE/RMSE, and optional twin-experiment recovery checks.
