@@ -127,3 +127,4 @@ temp/
 *.tar
 *.tar.gz
 *.7z
+ai-model/datasets/

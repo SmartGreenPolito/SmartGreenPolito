@@ -1,0 +1,32 @@
+pipeline:
+  sampling_interval_s: 600
+  random_seed: 42
+
+validation_bounds:
+  air_temperature: [-20.0, 60.0]
+  relative_humidity: [0.0, 100.0]
+  co2_concentration: [250.0, 5000.0]
+  soil_temperature: [-10.0, 55.0]
+  soil_moisture: [0.0, 100.0]
+
+actuators:
+  expected_ids: ["fan", "heater", "irrigation", "grow_light"]
+  default_states:
+    fan: 0
+    heater: 0
+    irrigation: 0
+    grow_light: 0
+
+gap_handling:
+  strategy_name: "bounded_linear_interpolation_then_drop"
+  max_interp_gap_steps: 3
+  long_gap_policy: "drop"
+
+split:
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+
+io:
+  default_input_dir: "ai-model/runs/latest/side_a_outdoor"
+  default_output_dir: "ai-model/datasets/side_a_outdoor"
