@@ -11,6 +11,7 @@ Who provides what (not all ready yet, so tests use fakes, see tests/fakes.py):
   - ActuatorRegistry    -> Team 1, US-03 (registered actuators)
   - PortMapping         -> Team 1, US-14 (actuator -> port)
   - MicrocontrollerLink -> Team 2, US-13 (communication with the microcontroller)
+  - EventStore          -> Team 3, US-06 (dataset storage)
 TODO: align method names with the real APIs once the teams publish them.
 """
 from __future__ import annotations
@@ -49,3 +50,8 @@ class MicrocontrollerLink(Protocol):
 
     def read_port(self, port: str) -> bool:
         """Return the level detected on the port. Raise HardwareError on failure."""
+
+
+class EventStore(Protocol):
+    def append(self, record: dict) -> None:
+        """Store one actuator event record. Existing records are never modified."""

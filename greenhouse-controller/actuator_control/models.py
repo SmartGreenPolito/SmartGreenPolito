@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from enum import Enum
 
 
@@ -33,3 +34,25 @@ class CommandResult:
     requested_state: ActuatorState
     success: bool
     error: str | None = None
+
+
+@dataclass(frozen=True)
+class ActuatorEvent:
+    """One actuator state change, as stored in the dataset (US-12)."""
+
+    greenhouse_id: str
+    actuator_id: str
+    actuator_type: str
+    timestamp: datetime  # timezone-aware, stored as UTC
+    state: ActuatorState
+
+    def to_record(self) -> dict:
+        """Record format agreed with Team 3 (storage) and Team 5 (ML pipeline)."""
+        ts = self.timestamp.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return {
+            "greenhouse_id": self.greenhouse_id,
+            "actuator_id": self.actuator_id,
+            "actuator_type": self.actuator_type,
+            "timestamp": ts,
+            "state": self.state.value,
+        }

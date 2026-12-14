@@ -4,6 +4,7 @@ from __future__ import annotations
 from .errors import ActuatorNotFoundError, HardwareError
 from .interfaces import ActuatorHardware, ActuatorRegistry
 from .models import ActuatorState, CommandResult
+from .recorder import ActuatorEventRecorder
 
 
 class ActuatorControlService:
@@ -13,9 +14,11 @@ class ActuatorControlService:
         self,
         registry: ActuatorRegistry,
         hardware: ActuatorHardware,
+        recorder: ActuatorEventRecorder | None = None,
     ) -> None:
         self._registry = registry
         self._hardware = hardware
+        self._recorder = recorder
 
     # --- US-10 -----------------------------------------------------------
     def turn_on(self, actuator_id: str) -> CommandResult:
@@ -27,10 +30,10 @@ class ActuatorControlService:
     def _command(self, actuator_id: str, state: ActuatorState) -> CommandResult:
         """Identify the actuator, send the command, report the result.
 
-        Failures (unknown actuator, hardware error) are reported in the result.
+        Failures (unknown actuator, hardware error) are reported in the result, and nothing is recorded because no state change happened.
         """
         try:
-            self._registry.get_actuator(actuator_id)
+            actuator = self._registry.get_actuator(actuator_id)
             if state is ActuatorState.ON:
                 self._hardware.turn_on(actuator_id)
             else:
@@ -39,6 +42,9 @@ class ActuatorControlService:
             return CommandResult(actuator_id, state, False, str(exc) or "actuator not found")
         except HardwareError as exc:
             return CommandResult(actuator_id, state, False, f"command failed: {exc}")
+
+        if self._recorder is not None:
+            self._recorder.record(actuator, state)
 
         return CommandResult(actuator_id, state, True)
 

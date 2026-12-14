@@ -1,6 +1,6 @@
 # Actuator control (Team 4, Epic 5)
 
-Implements US-10 (turn on/off), US-11 (read state).
+Implements US-10 (turn on/off), US-11 (read state) and US-12 (record state changes).
 
 ## Architecture
 
@@ -20,7 +20,7 @@ the service and its callers stay the same.
 from actuator_control import ActuatorControlService, PortBasedHardware
 
 hardware = PortBasedHardware(port_mapping, microcontroller_link)   # or any ActuatorHardware
-service = ActuatorControlService(actuator_registry, hardware)
+service = ActuatorControlService(actuator_registry, hardware, recorder)
 
 result = service.turn_on("PUMP01")    # CommandResult(success, error)
 state = service.get_state("PUMP01")    # ON, OFF or ERROR
@@ -41,6 +41,7 @@ python -m pytest actuator_control/tests
 | `PortMapping.get_port(id)` | Team 1 | US-14 |
 | `MicrocontrollerLink.write_port / read_port` | Team 2 | US-13 |
 | `ActuatorHardware.turn_on / turn_off / get_state` | agreed with the electronics team | |
+| `EventStore.append(record)` | Team 3 | US-06 |
 
 These modules are not ready yet, so the tests use fakes (`tests/fakes.py`). Method names are
 provisional and must be aligned with the real APIs before integration.
@@ -51,3 +52,20 @@ provisional and must be aligned with the real APIs before integration.
 - A failed command (unknown actuator, no port mapped, hardware error) is reported in `CommandResult`.
 - `get_state` returns what the hardware reports, not the last command sent. An unknown
   actuator raises `ActuatorNotFoundError`; a hardware failure gives `ERROR`.
+- A state change is recorded only when the state differs from the last recorded one for that
+  actuator. Repeating the current state is not a change. The first command is always recorded.
+  After a restart the recorder starts empty, so the first command is recorded again.
+- A failed command is not recorded, because no state change happened.
+- Records are append-only; there is no update or delete. Timestamps are UTC (`YYYY-MM-DDTHH:MM:SSZ`).
+
+## Event record format (shared with Team 3 and Team 5)
+
+```json
+{
+  "greenhouse_id": "GH001",
+  "actuator_id": "PUMP01",
+  "actuator_type": "water_pump",
+  "timestamp": "2026-10-02T10:32:00Z",
+  "state": "ON"
+}
+```
