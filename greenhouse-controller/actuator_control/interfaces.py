@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from .models import Actuator
+from .models import Actuator, ActuatorState
 
 
 class ActuatorRegistry(Protocol):
@@ -34,6 +34,9 @@ class ActuatorHardware(Protocol):
     def turn_off(self, actuator_id: str) -> None:
         """Switch the actuator off. Raise HardwareError on failure."""
 
+    def get_state(self, actuator_id: str) -> ActuatorState:
+        """Return ON or OFF as detected by the hardware. Raise HardwareError on failure."""
+
 
 class PortMapping(Protocol):
     def get_port(self, actuator_id: str) -> str:
@@ -43,3 +46,6 @@ class PortMapping(Protocol):
 class MicrocontrollerLink(Protocol):
     def write_port(self, port: str, high: bool) -> None:
         """Drive the port HIGH (True) or LOW (False). Raise HardwareError on failure."""
+
+    def read_port(self, port: str) -> bool:
+        """Return the level detected on the port. Raise HardwareError on failure."""

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from .interfaces import MicrocontrollerLink, PortMapping
+from .models import ActuatorState
 
 
 class PortBasedHardware:
@@ -20,3 +21,7 @@ class PortBasedHardware:
 
     def turn_off(self, actuator_id: str) -> None:
         self._link.write_port(self._mapping.get_port(actuator_id), False)
+
+    def get_state(self, actuator_id: str) -> ActuatorState:
+        high = self._link.read_port(self._mapping.get_port(actuator_id))
+        return ActuatorState.ON if high else ActuatorState.OFF

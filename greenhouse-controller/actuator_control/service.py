@@ -1,4 +1,4 @@
-"""Actuator Control Service: US-10 (turn on/off)."""
+"""Actuator Control Service: US-10 (turn on/off) and US-11 (read state)."""
 from __future__ import annotations
 
 from .errors import ActuatorNotFoundError, HardwareError
@@ -41,3 +41,15 @@ class ActuatorControlService:
             return CommandResult(actuator_id, state, False, f"command failed: {exc}")
 
         return CommandResult(actuator_id, state, True)
+
+    # --- US-11 -----------------------------------------------------------
+    def get_state(self, actuator_id: str) -> ActuatorState:
+        """Return ON, OFF, or ERROR (the hardware could not be read).
+
+        The value is what the hardware reports, not the last command sent. An unknown
+        actuator raises ActuatorNotFoundError: that is a caller mistake, not a hardware error.
+        """
+        try:
+            return self._hardware.get_state(actuator_id)
+        except HardwareError:
+            return ActuatorState.ERROR

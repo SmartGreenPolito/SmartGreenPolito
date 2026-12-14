@@ -74,3 +74,26 @@ def test_service_works_with_any_hardware_layer():
     assert service.turn_on("PUMP01").success
     assert service.turn_off("PUMP01").success
     assert hardware.calls == [("on", "PUMP01"), ("off", "PUMP01")]
+
+
+# --- US-11: read state ----------------------------------------------------
+def test_state_reflects_what_the_hardware_reports(service, link):
+    assert service.get_state("PUMP01") is ActuatorState.OFF
+    link.levels["GPIO_17"] = True  # changed on the hardware, not by us
+    assert service.get_state("PUMP01") is ActuatorState.ON
+
+
+def test_state_is_error_when_the_hardware_cannot_be_read(service, link):
+    link.fail = True
+    assert service.get_state("PUMP01") is ActuatorState.ERROR
+
+
+def test_reading_an_unknown_actuator_raises(service):
+    with pytest.raises(ActuatorNotFoundError):
+        service.get_state("NOPE")
+
+
+def test_get_state_works_with_any_hardware_layer():
+    service = ActuatorControlService(FakeRegistry(PUMP), FakeHardware())
+    service.turn_on("PUMP01")
+    assert service.get_state("PUMP01") is ActuatorState.ON
