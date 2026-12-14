@@ -1,0 +1,76 @@
+import pytest
+
+from actuator_control import (
+    Actuator,
+    ActuatorControlService,
+    ActuatorNotFoundError,
+    ActuatorState,
+    PortBasedHardware,
+)
+from fakes import FakeHardware, FakeLink, FakePortMapping, FakeRegistry
+
+PUMP = Actuator(id="PUMP01", type="water_pump", greenhouse_id="GH001")
+FAN = Actuator(id="FAN01", type="fan", greenhouse_id="GH001")
+PORTS = {"PUMP01": "GPIO_17", "FAN01": "GPIO_22"}
+
+
+@pytest.fixture
+def link():
+    return FakeLink()
+
+
+@pytest.fixture
+def service(link):
+    return ActuatorControlService(
+        FakeRegistry(PUMP, FAN),
+        PortBasedHardware(FakePortMapping(PORTS), link),
+    )
+
+
+# --- US-10: turn on / turn off ---------------------------------------------
+def test_turn_on_drives_the_mapped_port_high(service, link):
+    result = service.turn_on("PUMP01")
+    assert result.success and result.error is None
+    assert link.writes == [("GPIO_17", True)]
+
+
+def test_turn_off_drives_the_port_low(service, link):
+    service.turn_on("PUMP01")
+    service.turn_off("PUMP01")
+    assert link.writes[-1] == ("GPIO_17", False)
+
+
+def test_command_only_touches_the_requested_actuator(service, link):
+    service.turn_on("FAN01")
+    assert link.writes == [("GPIO_22", True)]
+
+
+def test_unknown_actuator_is_reported_and_nothing_is_sent(service, link):
+    result = service.turn_on("NOPE")
+    assert not result.success
+    assert "NOPE" in result.error
+    assert link.writes == []
+
+
+def test_actuator_without_a_port_is_reported(link):
+    service = ActuatorControlService(
+        FakeRegistry(PUMP, FAN), PortBasedHardware(FakePortMapping({"PUMP01": "GPIO_17"}), link)
+    )
+    result = service.turn_on("FAN01")
+    assert not result.success and "FAN01" in result.error
+    assert link.writes == []
+
+
+def test_hardware_failure_is_reported(service, link):
+    link.fail = True
+    result = service.turn_on("PUMP01")
+    assert not result.success
+    assert "link down" in result.error
+
+
+def test_service_works_with_any_hardware_layer():
+    hardware = FakeHardware()
+    service = ActuatorControlService(FakeRegistry(PUMP), hardware)
+    assert service.turn_on("PUMP01").success
+    assert service.turn_off("PUMP01").success
+    assert hardware.calls == [("on", "PUMP01"), ("off", "PUMP01")]
