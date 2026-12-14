@@ -128,3 +128,4 @@ temp/
 *.tar.gz
 *.7z
 ai-model/datasets/
+ai-model/reports/
