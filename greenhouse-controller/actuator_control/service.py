@@ -1,0 +1,43 @@
+"""Actuator Control Service: US-10 (turn on/off)."""
+from __future__ import annotations
+
+from .errors import ActuatorNotFoundError, HardwareError
+from .interfaces import ActuatorHardware, ActuatorRegistry
+from .models import ActuatorState, CommandResult
+
+
+class ActuatorControlService:
+    """Application logic. It only knows generic commands, never ports or protocols."""
+
+    def __init__(
+        self,
+        registry: ActuatorRegistry,
+        hardware: ActuatorHardware,
+    ) -> None:
+        self._registry = registry
+        self._hardware = hardware
+
+    # --- US-10 -----------------------------------------------------------
+    def turn_on(self, actuator_id: str) -> CommandResult:
+        return self._command(actuator_id, ActuatorState.ON)
+
+    def turn_off(self, actuator_id: str) -> CommandResult:
+        return self._command(actuator_id, ActuatorState.OFF)
+
+    def _command(self, actuator_id: str, state: ActuatorState) -> CommandResult:
+        """Identify the actuator, send the command, report the result.
+
+        Failures (unknown actuator, hardware error) are reported in the result.
+        """
+        try:
+            self._registry.get_actuator(actuator_id)
+            if state is ActuatorState.ON:
+                self._hardware.turn_on(actuator_id)
+            else:
+                self._hardware.turn_off(actuator_id)
+        except ActuatorNotFoundError as exc:
+            return CommandResult(actuator_id, state, False, str(exc) or "actuator not found")
+        except HardwareError as exc:
+            return CommandResult(actuator_id, state, False, f"command failed: {exc}")
+
+        return CommandResult(actuator_id, state, True)
