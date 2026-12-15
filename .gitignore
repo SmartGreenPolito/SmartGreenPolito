@@ -127,6 +127,8 @@ temp/
 *.tar
 *.tar.gz
 *.7z
+
+greenhouse-controller/config/greenhouses.json
 ai-model/datasets/
 ai-model/reports/
 ai-model/calibrated/
