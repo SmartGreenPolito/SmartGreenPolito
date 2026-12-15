@@ -1,0 +1,14 @@
+evaluation:
+  target_variables:
+    - air_temperature
+    - relative_humidity
+    - co2_concentration
+  horizons_minutes: [30, 60, 360, 1440]   # Include almeno 30 min e 24 ore (1440 min)
+  sampling_interval_s: 600
+  include_naive_persistence: true
+
+io:
+  default_dataset_dir: "ai-model/datasets/side_a_outdoor"
+  default_gh_config: "ai-model/configs/greenhouse_default.yaml"
+  default_weather_csv: "ai-model/data/weather_outdoor_torino.csv"
+  reports_dir: "ai-model/reports"
