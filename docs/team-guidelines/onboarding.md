@@ -77,5 +77,5 @@ The responsibilities of each role are described in [How We Work](how-we-work.md#
 |---|---|
 | **Google Meet** | Meetings and sprint events |
 | **YouTrack** | Each team's sprint work: assigned user stories, tasks, and task owners (one instance per team) |
-| **GitHub** | Code hosting, version control, pull requests, code review, and the backlog of user stories (GitHub issues on a GitHub Project board) |
+| **GitHub** | Code hosting, version control, pull requests, code review, the backlog of user stories (GitHub issues on a GitHub Project board), and questions about requirements (GitHub Discussions, see [How We Work](how-we-work.md#questions-about-requirements)) |
 | **VS Code** | Writing and editing code |
