@@ -1,0 +1,10 @@
+{
+  "greenhouses": [
+    {
+      "greenhouse_id": "GH-01",
+      "name": "Greenhouse Main Unit",
+      "sensors": [],
+      "actuators": []
+    }
+  ]
+}

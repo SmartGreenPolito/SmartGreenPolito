@@ -1,0 +1,14 @@
+[project]
+name = "greenhouse-controller"
+version = "0.1.0"
+description = "Configuration and control logic for SmartGreenPolito"
+requires-python = ">=3.10"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
