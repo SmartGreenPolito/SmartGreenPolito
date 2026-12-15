@@ -1,0 +1,37 @@
+unit_id: "side_a"
+
+geometry:
+  floor_area_m2: 0.60          # DEFAULT - pending hardware specs (es. 1.0m x 0.6m)
+  height_m: 0.80               # DEFAULT - pending hardware specs
+  volume_m3: 0.48              # floor_area_m2 * height_m
+  cover_area_m2: 2.56          # DEFAULT - superficie disperdente totale (tetto + pareti)
+  soil_depth_m: 0.15           # DEFAULT - spessore substrato
+
+thermal_properties:
+  cover_u_value_w_m2k: 3.8     # DEFAULT - policarbonato alveolare / vetro singolo
+  cover_transmittance: 0.78    # DEFAULT - frazione radiazione solare che entra nella serra
+  air_heat_capacity_j_m3k: 1210.0
+  soil_heat_capacity_j_m3k: 1800000.0
+  air_soil_exchange_w_m2k: 6.0 # DEFAULT - scambio termico aria <-> terreno
+  infiltration_ach: 0.5        # DEFAULT - ricambi d'aria naturali a ventola spenta [1/h]
+
+moisture_and_co2:
+  evapotranspiration_coeff: 1.2e-7  # DEFAULT - rilascio vapore da piante/substrato
+  co2_uptake_coeff: 1.5e-5          # DEFAULT - assorbimento CO2 con luce attiva
+  ambient_co2_ppm: 420.0            # Concentrazione CO2 esterna di riferimento
+
+actuators:
+  fan:
+    installed: true
+    max_airflow_m3_h: 120.0    # DEFAULT - pending hardware specs
+  heater:
+    installed: false           # Planned (not yet mounted) - forced OFF per US-15
+    max_power_w: 0.0
+  irrigation:
+    installed: true
+    flow_rate_l_min: 0.5       # DEFAULT - pending hardware specs (US-12: irrigation vs pump)
+  grow_light:
+    installed: true
+    electrical_power_w: 60.0   # DEFAULT - pending hardware specs
+    heat_fraction: 0.65        # Frazione potenza elettrica dissipata in calore sensibile
+    par_efficiency: 0.45       # Frazione utile per fotosintesi

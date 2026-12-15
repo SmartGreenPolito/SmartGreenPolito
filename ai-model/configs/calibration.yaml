@@ -1,0 +1,42 @@
+calibration:
+  parameters:
+    - path: "thermal_properties.cover_u_value_w_m2k"
+      description: "Heat transfer coefficient through greenhouse cover [W/(m2*K)]"
+      bounds: [0.5, 15.0]
+      recovery_tolerance_rel: 0.05
+    - path: "thermal_properties.infiltration_ach"
+      description: "Passive air infiltration / ventilation rate with fan off [1/h]"
+      bounds: [0.05, 10.0]
+      recovery_tolerance_rel: 0.05
+    - path: "moisture_and_co2.evapotranspiration_coeff"
+      description: "Crop and substrate evapotranspiration vapor release coefficient [1/s]"
+      bounds: [1.0e-9, 5.0e-6]
+      recovery_tolerance_rel: 0.05
+    - path: "moisture_and_co2.co2_uptake_coeff"
+      description: "Photosynthetic CO2 uptake coefficient under light [m2/(W*s)]"
+      bounds: [1.0e-7, 5.0e-4]
+      recovery_tolerance_rel: 0.05
+
+  objective:
+    target_variables:
+      - air_temperature
+      - relative_humidity
+      - co2_concentration
+    residual_scales:
+      air_temperature: 2.0
+      relative_humidity: 5.0
+      co2_concentration: 50.0
+    rollout_horizon_steps: 6
+    stride_steps: 3
+
+  optimizer:
+    method: "trf"
+    max_nfev: 120
+    ftol: 1.0e-8
+    xtol: 1.0e-8
+
+io:
+  default_dataset_dir: "ai-model/datasets/side_a_outdoor"
+  default_base_gh_config: "ai-model/configs/greenhouse_default.yaml"
+  default_weather_csv: "ai-model/data/weather_outdoor_torino.csv"
+  output_dir: "ai-model/calibrated"
